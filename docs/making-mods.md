@@ -14,7 +14,7 @@ powershell -ExecutionPolicy Bypass -File scripts\generate-refs.ps1
 ```
 
 It uses the store APK that H3Loader kept when it installed. For another one, add `-Apk C:\path\base.apk`. It downloads its
-tools the first time (about 70 MB). Without `-Readable` it takes a minute or two. You get:
+tools the first time (about 70 MB). Without `-Readable` it takes two to five minutes. You get:
 
 | Folder | What it's for |
 |---|---|
