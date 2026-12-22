@@ -1,7 +1,8 @@
 # Build H3Loader
 
 You need Windows, [CMake](https://cmake.org/download/) 3.22 or newer, and the
-[Android NDK](https://developer.android.com/ndk/downloads) r27 or newer.
+[Android NDK](https://developer.android.com/ndk/downloads) r27 or newer. Start from this repository: the release zip has the loader
+built already and no C++ source.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\build-loader.ps1 -Ndk C:\path\to\android-ndk

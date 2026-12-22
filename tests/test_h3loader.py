@@ -1,7 +1,9 @@
 """Run: python -m unittest discover -s tests      (from the repository folder)"""
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -14,7 +16,7 @@ sys.dont_write_bytecode = True
 
 import fake_game  # noqa: E402
 from fake_headset import FakeHeadset  # noqa: E402
-from h3loader import H3Error, apk, install, manifest, mods, signing  # noqa: E402
+from h3loader import H3Error, __main__ as cli, apk, install, manifest, mods, signing  # noqa: E402
 
 DEV_KEY = signing.Key.create()     # stands in for the game developer's key
 OTHER_KEY = signing.Key.create()
@@ -264,6 +266,34 @@ class InstallTests(Base):
         self.assertEqual(s["saves"], 2)
         it.set_mods(True)
         self.assertFalse(it.status()["off"])
+
+    def test_commands(self):
+        def run(*args):
+            out = io.StringIO()
+            with mock.patch.object(cli, "connect", lambda a: self.dev), contextlib.redirect_stdout(out):
+                cli.run(cli.parser().parse_args(["--data", str(self.dir / "data"), "--loader", str(self.loader), *args]))
+            return out.getvalue()
+        dll = self.dir / "HelloFootlong.dll"
+        dll.write_bytes(b"MZ mine")
+        self.assertRegex(run("status"), r"Loader files: +no")
+        with self.assertRaises(H3Error):
+            run("mods")  # no loader yet
+        self.installer().install()
+        v2 = {"H3VR2Lib.dll": b"lib v2", "H3VR2MP.dll": b"mp v2"}
+        with mock.patch.object(install.Installer.__init__, "__defaults__",
+                               tuple(release(v2) if d is mods.fetch else d
+                                     for d in install.Installer.__init__.__defaults__)):
+            run("mods")
+        plugins = self.dev.files / "BepInEx/plugins"
+        self.assertEqual((plugins / "H3VR2Lib.dll").read_bytes(), b"lib v2")
+        run("add", str(dll))
+        self.assertEqual((plugins / "HelloFootlong.dll").read_bytes(), b"MZ mine")
+        with self.assertRaises(H3Error):
+            run("add", str(self.store))
+        run("off")
+        self.assertIn("mods turned off", run("status"))
+        run("on")
+        self.assertNotIn("turned off", run("status"))
 
     def test_unreadable_saves_stop_the_install(self):
         real = self.dev._shell
