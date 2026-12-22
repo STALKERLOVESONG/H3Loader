@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-First public version.
+First public version. A test version: not tried on a real headset yet.
 
 - Knows game version **20261204F** (build 200584).
 - Patches your own store APK on your PC, signs it with a key made on your PC, and installs it with backup and undo.
