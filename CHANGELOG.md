@@ -1,0 +1,24 @@
+# Changelog
+
+## 1.0.0
+
+First public version.
+
+- Knows game version **20261204F** (build 200584).
+- Patches your own store APK on your PC, signs it with a key made on your PC, and installs it with backup and undo.
+- Installs STALKER's mods from their public release and checks every file's SHA-256.
+
+## What is different from FusionCore
+
+The code in `native/` started as [FusionCore](https://github.com/All-Of-Us-Mods/FusionCore) at commit
+`bf4c69d9d4724e4eff058664a5be0a1d9cfd4e61` (GPL-3.0), and was changed in 2026:
+
+- It starts from inside the game's APK instead of from a launcher app: `libmain.so` takes the place of the game's own, passes
+  every call on to it (`libmain.orig.so`), and starts `libfusion.so` when the game's code loads.
+- The folders and Unity version come from the APK and from files the installer writes, not from a launcher.
+- A `disabled` file turns mods off. Mods also stay off when loader files are missing, so the game still starts.
+- The name-mapping table for games that hide their IL2CPP functions was removed, and so was the code that turned off such a
+  game's check on who calls them. H3VR2 has neither.
+- It's built without debug information or the builder's folder names.
+
+The files in `payload/` and `native/prebuilt/` are FusionCore's, unchanged.

@@ -1,0 +1,7 @@
+<Project>
+  <!-- Where scripts\generate-refs.ps1 put the reference DLLs. Elsewhere: dotnet build -p:H3Refs=D:\my\refs -->
+  <PropertyGroup>
+    <H3RefsDir>$(H3Refs)</H3RefsDir>
+    <H3RefsDir Condition="'$(H3RefsDir)' == ''">$(MSBuildThisFileDirectory)..\refs</H3RefsDir>
+  </PropertyGroup>
+</Project>

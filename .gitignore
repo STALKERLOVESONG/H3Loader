@@ -1,0 +1,28 @@
+# Made from the game: never in git
+/refs/
+*.apk
+*.aab
+*.obb
+*.hdog
+*.usym.so
+global-metadata.dat
+libil2cpp.so
+# Keys and private things
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+scan-private.txt
+# Build output and downloads
+/out/
+/loader/
+bin/
+obj/
+*.dll
+*.jar
+*.aar
+__pycache__/
+.vs/
+.vscode/
+.idea/

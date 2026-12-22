@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Version>1.0.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Line numbers in error logs, without the path to your folder (it usually has your Windows name in it). -->
+    <DebugType>embedded</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=/HelloFootlong</PathMap>
+    <!-- .NET 6 is what BepInEx plugins are built for; the headset runs them on .NET 10. -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- BepInEx asks for a Cpp2IL build that isn't on its feed; the next one is fine to compile against. -->
+    <NoWarn>$(NoWarn);NU1603</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.794" IncludeAssets="compile" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Private=false: all of these are on the headset already, so they aren't copied next to your DLL. -->
+    <Reference Include="$(H3RefsDir)\interop\*.dll" Private="false" />
+    <Reference Include="$(H3RefsDir)\mods\H3VR2Lib.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckH3Refs" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(H3RefsDir)\interop\Assembly-CSharp.dll')">
+    <Error Text="No reference DLLs in $(H3RefsDir). Run scripts\generate-refs.ps1 first (docs\making-mods.md)." />
+  </Target>
+
+</Project>

@@ -1,0 +1,8 @@
+{
+  "package": "com.rustltd.h3vr2",
+  "activity": "com.unity3d.player.UnityPlayerGameActivity",
+  "signer_sha256": ["b4e24397fbfe3bccd9a332f017ef1289e2f28c9940d7efc2744d25ab12c82315"],
+  "versions": [
+    { "code": 200584, "name": "20261204F", "unity": "6000.3.3f1" }
+  ]
+}
