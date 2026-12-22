@@ -28,7 +28,7 @@
     <Reference Include="$(H3RefsDir)\mods\H3VR2Lib.dll" Private="false" />
   </ItemGroup>
 
-  <Target Name="CheckH3Refs" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(H3RefsDir)\interop\Assembly-CSharp.dll')">
+  <Target Name="CheckH3Refs" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(H3RefsDir)\interop\Footlong.dll')">
     <Error Text="No reference DLLs in $(H3RefsDir). Run scripts\generate-refs.ps1 first (docs\making-mods.md)." />
   </Target>
 

@@ -107,13 +107,7 @@ $cli = Get-ChildItem $cliDir -Recurse -Include "Il2CppInterop.CLI.exe", "Il2CppI
 $genArgs = "generate --input `"$dummy`" --output `"$interop`" --unity `"$unityDir`""
 if ($cli.Extension -eq ".exe") { Invoke-Tool $cli.FullName $genArgs (Join-Path $Out "interop.log") }
 else { Invoke-Tool "dotnet" "`"$($cli.FullName)`" $genArgs" (Join-Path $Out "interop.log") }
-if (-not (Test-Path (Join-Path $interop "Assembly-CSharp.dll"))) { throw "No Assembly-CSharp.dll came out. See $Out\interop.log" }
-
-if ($Readable) {
-    Write-Host "==> Readable C# signatures (Cpp2IL)"
-    $cs = Join-Path $Out "readable-cs"; New-EmptyDir $cs
-    Invoke-Tool $cpp2il "$common --output-as diffable-cs --output-to `"$cs`"" (Join-Path $Out "readable.log")
-}
+if (-not (Test-Path (Join-Path $interop "Footlong.dll"))) { throw "No Footlong.dll came out. See $Out\interop.log" }
 
 Write-Host "==> H3VR2Lib.dll from the mods' release"
 $listing = Join-Path $Out "mods\manifest.json"
@@ -124,7 +118,13 @@ $lib = $mods.files | Where-Object { $_.name -eq "H3VR2Lib.dll" }
 if (-not $lib) { throw "The mods' release has no H3VR2Lib.dll." }
 Get-Checked "$ModRelease/H3VR2Lib.dll" (Join-Path $Out "mods\H3VR2Lib.dll") $lib.sha256
 
+if ($Readable) {
+    Write-Host "==> Readable C# signatures (Cpp2IL; 15,000 files, can take several minutes)"
+    $cs = Join-Path $Out "readable-cs"; New-EmptyDir $cs
+    Invoke-Tool $cpp2il "$common --output-as diffable-cs --output-to `"$cs`"" (Join-Path $Out "readable.log")
+}
+
 Write-Host ""
 Write-Host "Done: $((Get-ChildItem $interop -Filter *.dll).Count) reference DLLs in $interop, H3VR2Lib $($mods.version) in $Out\mods."
-Write-Host "Open $dummy\Assembly-CSharp.dll in ILSpy to look for classes and methods to change."
+Write-Host "Open $dummy\Footlong.dll in ILSpy to look for classes and methods to change."
 Write-Host "Don't share or commit anything in ${Out}: it is made from the game."

@@ -20,7 +20,7 @@ tools the first time (about 70 MB). Without `-Readable` it takes a minute or two
 |---|---|
 | `refs\interop` | what your mod compiles against |
 | `refs\mods` | `H3VR2Lib.dll`, checked against the mods' release |
-| `refs\dummy` | open `Assembly-CSharp.dll` in [ILSpy](https://github.com/icsharpcode/ILSpy/releases) to browse classes and methods |
+| `refs\dummy` | open `Footlong.dll` in [ILSpy](https://github.com/icsharpcode/ILSpy/releases) to browse classes and methods |
 | `refs\readable-cs` | the same as searchable text; only with `-Readable` |
 
 **Never share or commit `refs`.** It's made from the game. Git ignores it here; do the same in your own project.
@@ -83,13 +83,15 @@ public classes. Anything not listed here can change in an update.
 
 ## Things that go wrong
 
-- **Cast game objects with `x.TryCast<Firearm>()`**, not `x as Firearm` or `(Firearm)x`.
+- **Cast game objects with `x.TryCast<FirearmBase>()`**, not `x as FirearmBase` or `(FirearmBase)x`.
 - Game lists are `Il2CppSystem.Collections.Generic.List<T>`, not the normal ones.
 - **Don't patch methods that take a `Nullable<T>` or another struct by value where you can avoid it.** Some of them crash the
   whole game without an error. Read the value every frame instead.
 - Very short methods are often built into their caller, so a patch on them never runs. Patch the caller.
 - Code that should run every frame goes in a `MonoBehaviour` of your own that you add with `AddComponent<MyBehaviour>()` in `Load()`.
   It needs the constructor `public MyBehaviour(IntPtr p) : base(p) { }`.
+- Every call into Unity (`Mathf`, `Vector3`, `Color32`, ...) goes through native code. In a loop over thousands of pixels or
+  points that freezes the game: use `System.Math` and `System.Numerics` there.
 - An error in a patch can break the game's own method. Put `try`/`catch` in it and log the error.
 - After a game update, make the references again and rebuild.
 
