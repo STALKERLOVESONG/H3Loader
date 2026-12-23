@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- **An app for the headset** (`H3Loader-<version>.apk`) that patches, installs, updates and undoes without a PC, with the same
+  checks and backups. It also switches single mods on and off and adds your own `.dll` and `.mustard` files. Tested on a PC against
+  a pretend headset; not tried on a real one yet. See [docs/on-headset.md](docs/on-headset.md).
+
 ## 1.0.0
 
 First public version. A test version: not tried on a real headset yet.

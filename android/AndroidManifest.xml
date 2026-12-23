@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.stalkerlovesong.h3loader">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Only used to switch wireless debugging on and off. The app gives it to itself through adb after pairing. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <queries>
+        <package android:name="com.rustltd.h3vr2" />
+        <package android:name="com.android.settings" />
+    </queries>
+    <application android:allowBackup="false" android:hasCode="true" android:icon="@mipmap/icon" android:label="H3Loader"
+        android:largeHeap="true" android:theme="@style/App">
+        <activity android:name=".app.MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <layout android:defaultWidth="1000dp" android:defaultHeight="760dp" android:minWidth="480dp" android:minHeight="400dp" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".app.WorkService" android:exported="false" />
+    </application>
+</manifest>

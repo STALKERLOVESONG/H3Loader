@@ -44,6 +44,11 @@ If something stops halfway (a loose cable, for example), choose **1** again. It 
 Your backups, your original APK and your signing key are in `%LOCALAPPDATA%\H3Loader`. **Keep that folder**: with the
 same key, later versions install without uninstalling anything.
 
+## Without a PC
+
+There is also an app, `H3Loader-<version>.apk`, that does all of this on the headset itself. See
+[docs/on-headset.md](docs/on-headset.md).
+
 ## Update the mods
 
 Choose **2**. The mods can also update themselves in the game.

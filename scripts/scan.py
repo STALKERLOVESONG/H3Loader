@@ -21,6 +21,11 @@ KNOWN = {line.split()[0] for line in (ROOT / "scripts" / "known-binaries.txt").r
          if line and not line.startswith("#")}
 # Built from native/ by build-loader.ps1, so their checksum changes; only allowed in a release zip.
 BUILT = re.compile(r"(^|/)loader/lib/lib(main|fusion)\.so$")
+# The headset app that build-app.py makes: its own package, and only its own kinds of files. Any other APK is refused.
+APP = "io.github.stalkerlovesong.h3loader".encode("utf-16-le")
+APP_COMPILED = re.compile(r"AndroidManifest\.xml|resources\.arsc|classes\.dex|res/(drawable|mipmap)[\w-]*/icon\w*\.xml|"
+                          r"META-INF/[\w-]+\.(SF|RSA)|META-INF/MANIFEST\.MF")
+APP_FILES = re.compile(r"assets/(games\.json|licenses/[\w.-]+|loader/(BepInEx|dotnet)-arm64\.zip|loader/lib/lib[\w.]+\.so)")
 
 BAD_NAMES = re.compile(r"""(?ix)
     \.(apk|aab|apks|xapk|obb|hdog|bundle|assets|ress|pem|p12|pfx|jks|keystore|der|dll|pdb|aar|jar|log|tar|ab)$
@@ -67,13 +72,21 @@ class Scan:
             if w in name.lower().encode():
                 self.hit(where, "a private word in the file name")
 
-    def content(self, name: str, data: bytes, where: str, known: bool = False, release: bool = False) -> None:
+    def content(self, name: str, data: bytes, where: str, known: bool = False, release: bool = False,
+                compiled: bool = False) -> None:
         """known: inside a listed upstream file, whose own strings (their paths and addresses) are fine."""
         self.files += 1
+        if release and data.startswith(b"PK\x03\x04") and name.endswith(".apk"):
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                if APP in z.read("AndroidManifest.xml") and \
+                        all(APP_COMPILED.fullmatch(n) or APP_FILES.fullmatch(n) for n in z.namelist()):
+                    for n in z.namelist():
+                        self.content(n, z.read(n), f"{where} > {n}", release=True, compiled=bool(APP_COMPILED.fullmatch(n)))
+                    return
         digest = hashlib.sha256(data).hexdigest()
         known = known or digest in KNOWN
         binary = b"\0" in data
-        if binary and not known and not (release and BUILT.search(name)):
+        if binary and not known and not compiled and not (release and BUILT.search(name)):
             if not (release and name.endswith(".zip")):
                 self.hit(where, "a binary that isn't in known-binaries.txt")
         if data.startswith(METADATA_MAGIC):

@@ -19,6 +19,20 @@ python scripts\package.py
 
 `-Out` on the first and `--out` on the last put the results in another folder.
 
+## The headset app
+
+```powershell
+python scripts\build-app.py --sdk C:\path\to\android-sdk
+python scripts\scan.py out\app\H3Loader-1.0.0.apk
+```
+
+It needs the loader from **build-loader**, a JDK and an Android SDK, and doesn't use Gradle. The first time it makes a signing key in
+`.h3loader` in your user folder. Keep a copy: only an app signed with the same key can update an installed one.
+
+`tests/test_app.py` runs everything but the app's screen on the PC, against a pretend headset that speaks adb's protocol. It needs a JDK,
+and `H3_JSON_JAR` set to a copy of [org.json](https://github.com/stleary/JSON-java)'s jar (Android has it built in). Set `H3_REAL_ADB` to
+an `adb` to check the pretend headset too.
+
 ## What is where
 
 | Folder | What it is |
@@ -26,6 +40,7 @@ python scripts\package.py
 | `native/` | the C++ loader, a changed FusionCore, and FusionCore's prebuilt libraries |
 | `payload/` | BepInExFusion and the .NET runtime, from FusionCore |
 | `h3loader/` | the patcher and installer, in Python without other packages |
+| `android/` | the headset app, in Java without other libraries |
 | `scripts/` | build, references, scan, package |
 | `examples/` | the example mod |
 | `licenses/` | licences of everything included |

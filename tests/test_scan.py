@@ -106,6 +106,19 @@ class ScanTests(unittest.TestCase):
         z.write_bytes(zipped("H3Loader/loader/lib/libunity.so", b"\x7fELF\0"))
         self.assertEqual(self.scan(z)[0], 1)
 
+    def test_only_our_own_app_passes(self):
+        p = self.repo.parent / f"{self.repo.name}.apk"
+        self.addCleanup(lambda: p.unlink(missing_ok=True))
+        ours, game = ("\0" + n for n in ("io.github.stalkerlovesong.h3loader", "com.rustltd.h3vr2"))
+        for package, extra, want in ((ours, "classes.dex", 0), (game, "classes.dex", 1), (ours, "lib/arm64-v8a/libil2cpp.so", 1),
+                                     (ours, "assets/loader/lib/libother.so", 1), (ours, "classes2.dex", 1)):
+            with zipfile.ZipFile(p, "w") as z:
+                z.writestr("AndroidManifest.xml", package.encode("utf-16-le"))
+                z.writestr(extra, b"dex\0")
+            with self.subTest(package=package, extra=extra):
+                code, out = self.scan(p)
+                self.assertEqual(code, want, out)
+
 
 if __name__ == "__main__":
     unittest.main()
