@@ -34,6 +34,7 @@ public final class Installer {
     private static final String TMP = "/data/local/tmp/h3loader-app";
     private static final String PARK = "/sdcard/H3Loader-obb-keep";
     private static final String PENDING = HOME + "/pending.json";
+    private static final String UNPACKING = HOME + "/unpacking";
     private static final String LIB_MOD = "H3VR2Lib.dll";
     private static final int KEEP = 3;
     /** What the loader writes again by itself; everything else in files/ goes into a backup. */
@@ -193,7 +194,7 @@ public final class Installer {
         s.loader = ok("[ -f " + core() + " ]");
         s.off = ok("[ -e " + data + "/H3Loader/disabled ]");
         s.saves = count(data + "/SaveData");
-        s.unfinished = readPending() != null || ok("[ -d " + PARK + " ]");
+        s.unfinished = readPending() != null || ok("[ -d " + PARK + " ] || [ -e " + UNPACKING + " ]");
         return s;
     }
 
@@ -463,8 +464,10 @@ public final class Installer {
             }
             swap(TMP + ".apk", old, state, false);
         }
+        must("touch " + UNPACKING, "Saving a note");  // until the loader is in completely
         finishPending();
         deploy(game, mods);
+        sh("rm -f " + UNPACKING);
         sh("pm grant " + pkg + " android.permission.RECORD_AUDIO");
         tidy();
         ui.say("Done. The first start with mods takes a few minutes on a black or frozen screen. Leave it alone.\nIf the headset "
@@ -627,6 +630,7 @@ public final class Installer {
         must("cp " + path + " " + HOME + "/old.apk", "Keeping a copy of the current game");
         swap(store, HOME + "/old.apk", state, true);
         finishPending();
+        sh("rm -f " + UNPACKING);
         tidy();
         ui.say("Done. The original game is back. If the Meta store doesn't offer updates for it, uninstall it, install it from the "
                 + "store, start it once, and press 'Put saves back'.");
@@ -672,5 +676,6 @@ public final class Installer {
         backup("before-restore");
         restore(from, true);
         clearPending();
+        if (!ok("[ -f " + core() + " ]")) sh("rm -f " + UNPACKING);  // playing on without mods
     }
 }

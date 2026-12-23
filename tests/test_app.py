@@ -43,6 +43,8 @@ if READY:
 class AppHeadset(FakeHeadset):
     """FakeHeadset behind an adbd: takes the app's scripts, stdin included."""
 
+    limit = 60
+
     def execute(self, script: str, stdin: bytes) -> tuple[int, bytes]:
         self.log.append(script)
         m = re.fullmatch(r"cat (\S+) \| pm install -r -S \$\(stat -c %s \1\)", script)
@@ -72,7 +74,7 @@ stat() {{ if [ "$2" = %U ]; then [ -d "$3" ] && echo u0_a1; else command stat "$
             script = script.replace(a, b.as_posix() + "/")
         script = script.replace("tar -", "tar --force-local -")
         r = subprocess.run([self.sh, "-c", prelude + script], cwd=self.app, input=stdin, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, timeout=60)
+                           stderr=subprocess.STDOUT, timeout=self.limit)
         out = r.stdout
         for a, b in roots:
             out = out.replace(b.as_posix().encode() + b"/", a.encode())
@@ -258,7 +260,7 @@ class InstallTests(AppBase):
         self.app("install")
         self.assert_modded()
 
-    # The connection breaks at a step after the uninstall; pressing Install again must always finish. In four parts, so
+    # The connection breaks at a step after the uninstall; pressing Install again must always finish. In six parts, so
     # that they can run side by side.
     def test_cut_off_1(self):
         self.cut_off(0)
@@ -272,13 +274,19 @@ class InstallTests(AppBase):
     def test_cut_off_4(self):
         self.cut_off(3)
 
+    def test_cut_off_5(self):
+        self.cut_off(4)
+
+    def test_cut_off_6(self):
+        self.cut_off(5)
+
     def cut_off(self, part):
         self.app("install")
         self.assert_modded()
         steps = list(self.adbd.commands)
         first = next(i for i, c in enumerate(steps) if c.startswith("pm uninstall"))
         self.assertGreater(len(steps) - first, 20)
-        for at in range(first + part, len(steps), 4):
+        for at in range(first + part, len(steps), 6):
             with self.subTest(step=steps[at]):
                 shutil.rmtree(self.dev.root)
                 self.dev.__init__(self.dev.root)
@@ -292,6 +300,8 @@ class InstallTests(AppBase):
                 out = self.app("install", fail=True)
                 self.assertIn("carries on where it stopped", out)
                 self.adbd.drop_when = lambda _s: False
+                if self.dev.base.exists() and not json.loads(self.app("status"))["unfinished"]:
+                    self.assertTrue((self.dev.files / "BepInEx/plugins/H3VR2Lib.dll").is_file(), "says it's finished, but isn't")
                 self.app("install")
                 self.assert_modded()
 
