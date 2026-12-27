@@ -53,6 +53,18 @@ There is also an app, `H3Loader-<version>.apk`, that does all of this on the hea
 
 Choose **2**. The mods can also update themselves in the game.
 
+## Get the packs a friend plays with
+
+**[H3 Mod Loader](https://github.com/overseeringeyes/H3-Mod-Loader)** by overseeringeyes is a Windows program that switches
+packs on and off, puts them on the headset, and shares them with friends. It works on top of H3Loader: install H3Loader
+first, then use it as much as you like. Both keep packs in the same folders, and backups here have the switched-off ones too.
+
+You don't need it to *get* a friend's packs: choose **9** and paste the link your friend copied (`h3mods://...`). Choose
+it again later to get their changes. Their program has to be open with sharing on, and you need the same Wi-Fi or VPN,
+unless they allow the internet. Only packs are fetched, never programs, and every file is checked.
+
+Your own files go on the headset with `H3Loader.bat add <file>` (`.dll` and `.mustard`).
+
 ## Game updates
 
 The store can't update a patched game. When there is a new version:

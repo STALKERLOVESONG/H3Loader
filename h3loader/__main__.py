@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import H3Error, __version__, apk, install, mods, online
+from . import H3Error, __version__, apk, friends, install, mods, online
 from .device import ADB_PAGE, Device, download_adb, find_adb
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +17,8 @@ MENU = [("install", "Install H3Loader and the mods (or update them)"),
         ("update", "The game has an update: get ready for it"),
         ("undo", "Remove everything and put the original game back"),
         ("restore", "Put saves from a backup on the headset"),
-        ("status", "Show what is on the headset")]
+        ("status", "Show what is on the headset"),
+        ("friend", "Get the packs a friend shares (H3 Mod Loader link)")]
 
 
 def default_data() -> Path:
@@ -74,8 +75,10 @@ def parser() -> argparse.ArgumentParser:
             c.add_argument("--no-mods", action="store_true", help="install only the loader")
         if name == "restore":
             c.add_argument("backup", type=Path, nargs="?", help="a state.tar (default: the newest)")
-    c = sub.add_parser("add", help="Copy your own plugin DLLs to the headset")
-    c.add_argument("dll", type=Path, nargs="+")
+        if name == "friend":
+            c.add_argument("link", nargs="?", default="", help="h3mods://... (default: ask, or the one from last time)")
+    c = sub.add_parser("add", help="Copy your own plugins (.dll) and packs (.mustard) to the headset")
+    c.add_argument("file", type=Path, nargs="+")
     c = sub.add_parser("patch", help="Only make the patched APK on this PC; no headset needed")
     c.add_argument("apk", type=Path)
     c.add_argument("-o", "--out", type=Path)
@@ -112,10 +115,26 @@ def run(args) -> None:
     elif args.command == "restore":
         it.restore_saves(args.backup)
     elif args.command == "add":
-        for p in args.dll:
-            if p.suffix.lower() != ".dll" or not p.is_file():
-                raise H3Error(f"{p} isn't a DLL file.")
-        it.add_plugins({p.name: p.read_bytes() for p in args.dll})
+        dlls = [p for p in args.file if p.suffix.lower() == ".dll"]
+        packs = [p for p in args.file if p.suffix.lower() == ".mustard"]
+        for p in args.file:
+            if p not in dlls + packs or not p.is_file():
+                raise H3Error(f"{p} isn't a .dll or .mustard file.")
+        it.add_packs(packs)
+        if dlls:
+            it.add_plugins({p.name: p.read_bytes() for p in dlls})
+    elif args.command == "friend":
+        old = friends.remembered(it.data / "friends")
+        text = args.link
+        if not text:
+            print("Your friend copies the link in H3 Mod Loader. Only use links from people you know."
+                  + (f"\nPress Enter without a link to update '{old[0]['name']}'." if old else ""))
+            try:
+                text = input("Link: ").strip()
+            except EOFError:
+                pass
+            text = text or (old[0]["link"] if old else "")
+        it.friend(text)
     elif args.command == "status":
         s = it.status()
         print(f"Game:          {'version ' + s['version'] if s['installed'] else 'not installed'}"
@@ -124,6 +143,7 @@ def run(args) -> None:
               f"Save files:    {s['saves']}\n"
               f"Game data:     {'yes' if s['obb'] else 'missing'}"
               f"{' (moved aside by an earlier run; run install)' if s['parked'] else ''}\n"
+              f"Packs:         {s['packs']} on, {s['packs_off']} off\n"
               f"Backups:       {len(it.backups())} in {it.data / 'backups'}")
 
 

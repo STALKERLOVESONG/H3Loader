@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+- Works together with **[H3 Mod Loader](https://github.com/overseeringeyes/H3-Mod-Loader)**: choice **9** (or `friend <link>`)
+  gets the packs a friend shares with it and, the next time, their changes. Packs they took out are switched off, not deleted.
+- `add` takes `.mustard` packs too, and **8** shows how many packs are on and off.
+
 ## Headset app 1.0.0 (test version)
 
 - **An app for the headset** (`H3Loader-<version>.apk`) that patches, installs, updates and undoes without a PC, with the same

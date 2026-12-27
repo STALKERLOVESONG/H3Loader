@@ -1,6 +1,7 @@
 """Everything that changes the headset. Order matters: check, back up, ask, and only then uninstall."""
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import re
@@ -11,7 +12,7 @@ import zipfile
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import H3Error, __version__, apk, mods, online, signing
+from . import H3Error, __version__, apk, friends, mods, online, signing
 from .device import Device, InstallError
 
 PKG = apk.PACKAGE
@@ -60,7 +61,8 @@ class Installer:
         d = self.dev
         s: dict = {"installed": bool(d.installed(PKG)), "patched": False, "version": "", "loader": d.ok(f"[ -f {CORE} ]"),
                    "off": d.ok(f"[ -e {OFF} ]"), "saves": self._count(f"{FILES}/SaveData"),
-                   "obb": d.ok(f"[ -n \"$(ls -A {OBB} 2>/dev/null)\" ]"), "parked": d.ok(f"[ -d {PARK} ]")}
+                   "obb": d.ok(f"[ -n \"$(ls -A {OBB} 2>/dev/null)\" ]"), "parked": d.ok(f"[ -d {PARK} ]"),
+                   "packs": self._count(friends.ON, "*.mustard"), "packs_off": self._count(friends.OFF, "*.mustard")}
         if s["installed"]:
             folder = d.installed(PKG)[0].rsplit("/", 1)[0]
             s["patched"] = d.ok(f"[ -f {folder}/lib/arm64/libfusion.so ]")
@@ -68,8 +70,8 @@ class Installer:
             s["version"] = m.group(1) if m else ""
         return s
 
-    def _count(self, folder: str) -> int:
-        out = self.dev.shell(f"[ -d {folder} ] && find {folder} -type f | wc -l").strip()
+    def _count(self, folder: str, name: str = "*") -> int:
+        out = self.dev.shell(f"[ -d {folder} ] && find {folder} -type f -name '{name}' | wc -l").strip()
         return int(out) if out.isdigit() else 0
 
     # ------------------------------------------------------------ backup and restore
@@ -372,6 +374,44 @@ class Installer:
         finally:
             tar_path.unlink(missing_ok=True)
         self.say(f"Installed {', '.join(files)}")
+
+    def _shelf(self) -> friends.Shelf:
+        if not self.dev.ok(f"[ -d {FILES}/H3Loader ]"):
+            raise H3Error("H3Loader isn't on this headset yet.")
+        self.dev.shell(f"am force-stop {PKG}")
+        return friends.Shelf(self.dev.shell, self.dev.push)
+
+    def add_packs(self, files: list) -> None:
+        for p in files:
+            bad = friends.check(p)
+            if bad:
+                raise H3Error(f"{p.name} wasn't copied: {bad}.")
+        shelf = self._shelf() if files else None
+        for p in files:
+            shelf.copy(p, friends.pack_name(p.name), hashlib.sha256(p.read_bytes()).hexdigest())
+            self.say(f"Installed {p.name}")
+
+    def friend(self, text: str) -> None:
+        """The packs a friend shares with H3 Mod Loader; run again to get their changes."""
+        link = friends.read_link(text)
+        shelf = self._shelf()
+        with friends.Friend(link) as f:
+            pack = f.listing()
+            if not self.ask(f"'{pack.name}' has {len(pack.files)} packs, {max(1, pack.size >> 20)} MB. "
+                            "Packs of it that you have in another version are replaced."):
+                raise H3Error("Stopped. Nothing was changed.")
+            last = [""]
+
+            def say(what: str, _part: float) -> None:
+                if what != last[0]:
+                    last[0] = what
+                    self.say(what)
+
+            n = friends.install(f, pack, shelf, self.data / "friends", say)
+        self.say(f"{n['copied']} copied, {n['back']} switched on again, {n['off']} switched off because your friend took "
+                 f"them out, {n['same']} already there.")
+        if pack.kept:
+            self.say(f"{pack.kept} more can't be shared: their maker doesn't allow it.")
 
     def set_mods(self, on: bool) -> None:
         d = self.dev
