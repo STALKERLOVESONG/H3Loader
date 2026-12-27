@@ -1,7 +1,8 @@
 # Changelog
 
-## Not released yet
+## 1.1.0
 
+- Knows game version **20261221A** (build 200609), the Meatmas update, as well as 20261204F. Use STALKER's mods 1.4.35 or newer with it.
 - Works together with **[H3 Mod Loader](https://github.com/overseeringeyes/H3-Mod-Loader)**: choice **9** (or `friend <link>`)
   gets the packs a friend shares with it and, the next time, their changes. Packs they took out are switched off, not deleted.
 - `add` takes `.mustard` packs too, and **8** shows how many packs are on and off.

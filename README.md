@@ -7,7 +7,7 @@ maps) and any other BepInEx 6 mod for the game.
 **This is unofficial.** The game's developer, RUST LTD., didn't make it and doesn't support it. Please don't report
 problems to them while mods are installed.
 
-> **Test version.** 1.0.0 passes its tests on a PC, but it hasn't been tried on a real headset yet. The first install
+> **Test version.** 1.1.0 passes its tests on a PC, but it hasn't been tried on a real headset yet. The first install
 > removes the game and puts a patched copy in its place. It backs up your saves first, and **6** puts the original back.
 > If you don't want to be one of the first to try it, wait for a version without this note.
 

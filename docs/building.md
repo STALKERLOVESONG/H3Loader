@@ -23,7 +23,7 @@ python scripts\package.py
 
 ```powershell
 python scripts\build-app.py --sdk C:\path\to\android-sdk
-python scripts\scan.py out\app\H3Loader-1.0.0.apk
+python scripts\scan.py out\app\H3Loader-1.1.0.apk
 ```
 
 It needs the loader from **build-loader**, a JDK and an Android SDK, and doesn't use Gradle. The first time it makes a signing key in
