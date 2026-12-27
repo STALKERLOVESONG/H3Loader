@@ -24,7 +24,7 @@ sys.dont_write_bytecode = True
 
 import fake_game  # noqa: E402
 from fake_headset import FakeHeadset  # noqa: E402
-from h3loader import apk, mods, signing  # noqa: E402
+from h3loader import __version__, apk, mods, signing  # noqa: E402
 from test_h3loader import DEV_KEY, OTHER_KEY, SAVES, Base, release  # noqa: E402
 
 JAR = os.environ.get("H3_JSON_JAR", "")
@@ -101,7 +101,7 @@ class AppBase(Base):
         (self.root / "web.json").write_text(json.dumps({u: base64.b64encode(d).decode() for u, d in content.items()}))
 
     def java(self, *args, fail=False) -> str:
-        r = subprocess.run(["java", "-XX:TieredStopAtLevel=1", "-Xshare:auto", "-cp", _built.name + os.pathsep + JAR,
+        r = subprocess.run(["java", f"-Dh3.version={__version__}", "-XX:TieredStopAtLevel=1", "-Xshare:auto", "-cp", _built.name + os.pathsep + JAR,
                             "io.github.stalkerlovesong.h3loader.Check", *map(str, args)], stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=90)
         out = r.stdout.decode("utf-8", "replace")

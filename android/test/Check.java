@@ -54,7 +54,7 @@ public final class Check {
                 return;
             case "patch": {  // home, files, store APK, out, private key, certificate
                 RsaKey key = new RsaKey(Patcher.readAll(new FileInputStream(a[5])), Patcher.readAll(new FileInputStream(a[6])));
-                Patcher p = new Patcher(new Folder(a[2]), "1.0.0");
+                Patcher p = new Patcher(new Folder(a[2]), System.getProperty("h3.version"));
                 p.patch(p.checkStore(new File(a[3])), key, new File(a[4]));
                 System.out.println("patched");
                 return;
@@ -91,7 +91,7 @@ public final class Check {
             }
         };
         try (Adb adb = Adb.connect("127.0.0.1", Integer.parseInt(a[2]), RsaKey.loadOrCreate(new File(home, "adb.key"), "adb"))) {
-            Installer i = new Installer(adb, new File(home, "work"), new Folder(a[3]), "1.0.0", web(a[4]), ui);
+            Installer i = new Installer(adb, new File(home, "work"), new Folder(a[3]), System.getProperty("h3.version"), web(a[4]), ui);
             i.poll = 10;
             i.settle = 10;
             i.wait = 1500;
